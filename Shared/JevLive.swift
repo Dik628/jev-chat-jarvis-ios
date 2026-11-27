@@ -263,7 +263,24 @@ enum JevLiveStore {
     static let snapshotKey = "jev.live.snapshot.v3"
     /// 与 JevStore.appGroupID 同值。JevLive.swift 单文件编译进广播扩展（不带 JevModel），
     /// 所以这里自带一份——改 App Group 时 entitlements / project.yml / 这两处要一起改。
-    private static let appGroupID = "group.com.dik628.jevjarvis"
+    private static var appGroupID: String { resolvedGroupID }
+
+    /// 同 JevStore：运行时读签名实际授予的 App Group，读不到才回退字面值。
+    private static let resolvedGroupID: String = {
+        if let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
+           let raw = try? Data(contentsOf: url),
+           let text = String(data: raw, encoding: .isoLatin1),
+           let s = text.range(of: "<?xml"),
+           let e = text.range(of: "</plist>"),
+           let xml = String(text[s.lowerBound..<e.upperBound]).data(using: .isoLatin1),
+           let plist = try? PropertyListSerialization.propertyList(from: xml, options: [], format: nil) as? [String: Any],
+           let ent = plist["Entitlements"] as? [String: Any],
+           let groups = ent["com.apple.security.application-groups"] as? [String],
+           let first = groups.first, !first.isEmpty {
+            return first
+        }
+        return "group.com.dik628.jevjarvis"
+    }()
     /// 快照多久之内算「监听中」。扩展靠 2 秒一次的心跳维持 updatedAt，
     /// 广播一停快照自然过期，键盘/主 App 据此回到空闲，不需要显式的停止信号。
     static let freshWindow: TimeInterval = 150
