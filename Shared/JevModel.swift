@@ -123,7 +123,26 @@ struct KeyboardStatus: Codable, Equatable {
 /// 配置与状态的唯一存放点。键值放 App Group UserDefaults：
 /// 键盘扩展只有拿到「允许完全访问」后才能读共享容器，正好与联网条件一致。
 enum JevStore {
-    static let appGroupID = "group.com.dik628.jevjarvis"
+    static var appGroupID: String { resolvedGroupID }
+
+    /// 自签工具会把 App Group 换名注册到签名者团队下，写死的组名对不上签名实际
+    /// 授予的组。这里运行时读本进程 embedded.mobileprovision 中真正授予的
+    /// application-groups 第一项作为共享组名；读不到才回退到字面值。
+    private static let resolvedGroupID: String = {
+        if let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
+           let raw = try? Data(contentsOf: url),
+           let text = String(data: raw, encoding: .isoLatin1),
+           let s = text.range(of: "<?xml"),
+           let e = text.range(of: "</plist>"),
+           let xml = String(text[s.lowerBound..<e.upperBound]).data(using: .isoLatin1),
+           let plist = try? PropertyListSerialization.propertyList(from: xml, options: [], format: nil) as? [String: Any],
+           let ent = plist["Entitlements"] as? [String: Any],
+           let groups = ent["com.apple.security.application-groups"] as? [String],
+           let first = groups.first, !first.isEmpty {
+            return first
+        }
+        return "group.com.dik628.jevjarvis"
+    }()
     private static let configKey = "jev.config.v1"
     private static let removedGenerationBase = "http://101.132.131.220:11111/v1"
     private static let statusKey = "jev.kbstatus.v1"
