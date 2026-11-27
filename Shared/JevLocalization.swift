@@ -64,6 +64,7 @@ func localizedToneName(_ name: String, language: JevLanguage) -> String {
         "卑微乙方": "Humble vendor", "稳如老狗": "Calm engineer", "已读乱回": "Minimal reply",
         "鱼塘主": "The charmer", "职场黑话": "Corporate jargon", "阴阳怪气": "Sarcastic",
         "情绪价值": "Emotional support", "夸夸": "Hype friend", "讨好型人格": "People pleaser",
+                "童锦程": "Tong Jincheng", "童锦程·松弛": "Tong Jincheng · Easygoing", "童锦程·实话": "Tong Jincheng · Straight talk", "狗头军师": "Wingman strategist", "狗头军师·修复": "Wingman strategist · Repair",
         NONE_LABEL: "Off",
     ][name] ?? name
 }
@@ -92,6 +93,7 @@ func toneEnglishDescription(_ name: String) -> String {
         "情绪价值": "Validate the other person’s feelings before offering advice or solutions.",
         "夸夸": "Praise a specific detail warmly, then handle the practical request.",
         "讨好型人格": "Soft and eager to please, but still clear enough to send directly.",
+                "童锦程": "Sincere and direct: reach out first, ask to meet with a concrete time, never needy or clingy.", "童锦程·松弛": "Relaxed everyday chat: self-deprecating, easygoing, always leaving the other person a graceful way out.", "童锦程·实话": "Straight talk when the other person is cold or playing games: one conclusion, one reason, then stop.", "狗头军师": "A strategist wingman: agree first, then move things forward with a concrete next step or invitation.", "狗头军师·修复": "Repair mode after a cold spell: own one small specific fault, reconnect lightly, suggest a low-pressure meetup.",
     ][name] ?? (BUILTIN_TONES[name] ?? "")
 }
 
